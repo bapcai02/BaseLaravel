@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domains\Auth\Http\Requests;
+namespace App\Http\Requests\Auth;
 
 use App\Http\Requests\BaseFormRequest;
 

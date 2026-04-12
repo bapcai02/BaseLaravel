@@ -1,14 +1,14 @@
 <?php
 
-namespace App\Domains\User\Repositories\Eloquent;
+namespace App\Infrastructure\Persistence\User;
 
-use App\Domains\User\Repositories\Contracts\UserRepositoryInterface;
+use App\Domain\User\Contracts\UserRepositoryInterface;
 use App\Models\User;
 use App\Traits\RepositoryTraits;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 
-class UserRepository implements UserRepositoryInterface
+final class EloquentUserRepository implements UserRepositoryInterface
 {
     use RepositoryTraits;
 

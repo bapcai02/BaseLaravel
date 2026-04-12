@@ -1,16 +1,16 @@
 <?php
 
-namespace App\Domains\User\Http\Controllers\Api;
+namespace App\Http\Controllers\Api\User;
 
-use App\Domains\User\Http\Requests\IndexUserRequest;
-use App\Domains\User\Services\UserService;
+use App\Application\User\UseCases\PaginateUsersForIndexUseCase;
 use App\Http\Controllers\Api\BaseController;
+use App\Http\Requests\User\IndexUserRequest;
 use Illuminate\Http\JsonResponse;
 
 class UserController extends BaseController
 {
     public function __construct(
-        protected UserService $userService
+        protected PaginateUsersForIndexUseCase $paginateUsersForIndex
     ) {}
 
     public function index(IndexUserRequest $request): JsonResponse
@@ -19,7 +19,7 @@ class UserController extends BaseController
         $perPage = pagination_per_page($validated['per_page'] ?? null);
 
         return $this->ok(
-            $this->userService->paginateIndex($perPage, $validated)
+            $this->paginateUsersForIndex->execute($perPage, $validated)
         );
     }
 }

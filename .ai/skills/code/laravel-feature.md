@@ -5,27 +5,29 @@
 
 ## Goal
 
-Add a backend feature with **routes → `BaseController` / API controller → FormRequest → Service → RepositoryInterface → (resources) → OpenAPI**, aligned with `react-structure` naming. Controllers stay **thin** (no business logic, no direct DB); follow **`.ai/rules/laravel.md` → Engineering standards**.
+Add a backend feature with **routes → `BaseController` / API controller → FormRequest → Application use case → Domain port → Infrastructure adapter → (resources) → OpenAPI**, aligned with `react-structure` naming. On branch **`arch/clean-architecture-base`**, follow **`.ai/rules/clean-architecture.md`**. Controllers stay **thin**; follow **`.ai/rules/laravel.md` → Engineering standards**.
 
 ## Checklist
 
 ```
 - [ ] Migration + model (if new entity)
-- [ ] Under `app/Domains/<Feature>/`: `Repositories/Contracts/*Interface`, `Repositories/Eloquent/*Repository`, `Services/*Service.php`, `Http/Requests/*Request.php` (extend `BaseFormRequest`). Use `App\Traits\RepositoryTraits` + `buildQuery` (implement filters with straightforward conditionals; whitelist columns for sort/search; escape `LIKE` wildcards on user text).
-- [ ] **Index/list API** (if applicable): `Index*Request` with search/sort + pagination rules (mirror `IndexUserRequest` / `Pagination`); controller passes `$request->validated()` into service → repository `paginateForIndex` (or equivalent) so `buildQuery` only sees validated keys.
-- [ ] **File uploads** (if applicable): `use App\Traits\FileTrait` in the service (or a dedicated action), not on Eloquent models—avoid clashing with `Model::delete()`.
-- [ ] `AppServiceProvider` (or domain provider) bind `*RepositoryInterface` → Eloquent repository class
-- [ ] `app/OpenApi/<Feature>ControllerOpenApi.php` for Swagger (paths + schemas for that controller; not on the controller class)
-- [ ] `app/Domains/<Feature>/Http/Controllers/Api/XController.php` extending `BaseController` — return `$this->ok(...)` / `$this->created(...)`
-- [ ] Protected routes: `Route::middleware('auth:api')`; refresh: `jwt.refresh`. Document in `app/OpenApi/AuthControllerOpenApi.php` (or matching `*ControllerOpenApi.php`).
-- [ ] Routes in routes/api.php (prefix `v1`, middleware)
-- [ ] API Resources when you need transformed JSON (optional if paginator/models are enough)
+- [ ] **Domain**: `app/Domain/<Context>/Contracts/*Interface` for persistence or external ports
+- [ ] **Application**: `app/Application/<Context>/UseCases/*UseCase.php` (`execute()`), using Domain interfaces only
+- [ ] **Infrastructure**: `app/Infrastructure/Persistence/<Context>/…` (Eloquent repo implementing the port) with `App\Traits\RepositoryTraits` + `buildQuery` (whitelist sort/search; escape LIKE wildcards)
+- [ ] **Index/list API** (if applicable): `app/Http/Requests/<Context>/Index*Request` + pass `$request->validated()` into the use case
+- [ ] **File uploads** (if applicable): `App\Traits\FileTrait` in Infrastructure or a use case—avoid `Model::delete()` clashes
+- [ ] `AppServiceProvider`: bind **Domain interface** → **Infrastructure** implementation
+- [ ] `app/OpenApi/<Feature>ControllerOpenApi.php` for Swagger
+- [ ] `app/Http/Controllers/Api/<Context>/XController.php` — `$this->ok(...)` / `$this->created(...)`
+- [ ] Protected routes: `auth:api`; refresh: `jwt.refresh`
+- [ ] Routes in `routes/api.php` (prefix `v1`)
+- [ ] API Resources when needed
 - [ ] `php artisan l5-swagger:generate` after OpenAPI changes
-- [ ] Policy + authorization (failed path uses `BaseFormRequest::failedAuthorization` envelope)
-- [ ] User-visible API strings: `lang/{locale}/api.php` + `__('api.*')` (not raw literals in controllers/`ApiResponder` defaults)
-- [ ] Feature tests: success envelope (`meta` present) + 422 with `error.code` 422 and `error.details`; add/update **Model factories** for test data
-- [ ] **Mutations** that touch multiple writes: wrap in **`DB::transaction()` inside the Service** (not in the controller)
-- [ ] **Sensitive routes** (login, password reset): apply **rate limiting** (see `.ai/rules/security.md`)
+- [ ] Policy + authorization
+- [ ] `lang/{locale}/api.php` for user-visible strings
+- [ ] Feature tests: envelope + 422 `error.details`
+- [ ] Multi-step writes: `DB::transaction()` inside the **use case**
+- [ ] Rate limiting on sensitive routes (see `.ai/rules/security.md`)
 ```
 
 ## File template (example entity `Product`)
@@ -33,13 +35,14 @@ Add a backend feature with **routes → `BaseController` / API controller → Fo
 | File | Role |
 |------|------|
 | `database/migrations/xxxx_create_products_table.php` | Schema |
-| `app/Models/Product.php` | Eloquent |
-| `app/Domains/Product/Repositories/Contracts/ProductRepositoryInterface.php` | domain methods only (e.g. `paginateForIndex`) |
-| `app/Domains/Product/Repositories/Eloquent/ProductRepository.php` | `App\Traits\RepositoryTraits` + `buildQuery` |
-| `app/Domains/Product/Http/Controllers/Api/ProductController.php` | HTTP layer |
-| `app/OpenApi/ProductControllerOpenApi.php` | Swagger for that controller |
-| `app/Domains/Product/Http/Requests/StoreProductRequest.php` | Validation |
-| `app/Domains/Product/Http/Requests/UpdateProductRequest.php` | Validation |
+| `app/Models/Product.php` | Eloquent model |
+| `app/Domain/Product/Contracts/ProductRepositoryInterface.php` | Port |
+| `app/Application/Product/UseCases/PaginateProductsUseCase.php` | Use case |
+| `app/Infrastructure/Persistence/Product/EloquentProductRepository.php` | Adapter + `RepositoryTraits` |
+| `app/Http/Controllers/Api/Product/ProductController.php` | HTTP |
+| `app/OpenApi/ProductControllerOpenApi.php` | Swagger |
+| `app/Http/Requests/Product/StoreProductRequest.php` | Validation |
+| `app/Http/Requests/Product/UpdateProductRequest.php` | Validation |
 | `app/Http/Resources/ProductResource.php` | JSON |
 | `app/Policies/ProductPolicy.php` | Authorization |
 

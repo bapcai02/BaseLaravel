@@ -7,7 +7,7 @@
 | Path | Purpose |
 |------|---------|
 | `prompts/agent-behavior.md` | How the agent should plan, validate, and respond |
-| `rules/*.md` | Deep reference: Laravel, API contracts, security, full-stack alignment |
+| `rules/*.md` | Deep reference: Laravel, API contracts, security, full-stack alignment, optional [clean-architecture.md](rules/clean-architecture.md) |
 | `skills/code/*.md` | Task playbooks: scaffold Laravel features, tests, cross-repo endpoints |
 
 ## Thin adapters (do not duplicate rules)

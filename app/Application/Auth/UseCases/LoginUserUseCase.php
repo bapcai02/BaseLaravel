@@ -1,41 +1,20 @@
 <?php
 
-namespace App\Domains\Auth\Services;
+namespace App\Application\Auth\UseCases;
 
-use Illuminate\Contracts\Auth\Authenticatable;
-use PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth;
-
-class AuthService
+final class LoginUserUseCase
 {
     /**
      * @param  array{email: string, password: string}  $credentials
      * @return array{access_token: string, token_type: string, expires_in: int}|null
      */
-    public function attemptLogin(array $credentials): ?array
+    public function execute(array $credentials): ?array
     {
         if (! $token = auth('api')->attempt($credentials)) {
             return null;
         }
 
         return $this->accessTokenPayload($token);
-    }
-
-    public function currentUser(): ?Authenticatable
-    {
-        return auth('api')->user();
-    }
-
-    /**
-     * @return array{access_token: string, token_type: string, expires_in: int}
-     */
-    public function refreshTokenPayload(): array
-    {
-        return $this->accessTokenPayload((string) JWTAuth::getToken());
-    }
-
-    public function logout(): void
-    {
-        auth('api')->logout();
     }
 
     /**

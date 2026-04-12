@@ -1,8 +1,8 @@
 # BaseLaravel
 
-API starter on **Laravel 12** and **PHP ^8.3**: JWT (`php-open-source-saver/jwt-auth`), domain modules (`app/Domains/*`), repository helpers (`App\Traits\RepositoryTraits`), OpenAPI (L5 Swagger), and a consistent JSON envelope.
+API starter on **Laravel 12** and **PHP ^8.3**: JWT (`php-open-source-saver/jwt-auth`), **Clean Architecture** layout on branch `arch/clean-architecture-base` (Domain → Application use cases → Infrastructure adapters), `App\Traits\RepositoryTraits` for Eloquent repos, OpenAPI (L5 Swagger), and a consistent JSON envelope.
 
-Conventions and AI-oriented docs live under [`.ai/`](.ai/README.md) (rules, skills). Short adapters: [`AGENTS.md`](AGENTS.md), [`CLAUDE.md`](CLAUDE.md).
+Conventions: [`.ai/`](.ai/README.md). Clean-architecture notes: [`.ai/rules/clean-architecture.md`](.ai/rules/clean-architecture.md). Adapters: [`AGENTS.md`](AGENTS.md), [`CLAUDE.md`](CLAUDE.md).
 
 ## Requirements
 
@@ -63,13 +63,17 @@ Full contract: [`.ai/rules/api-contract.md`](.ai/rules/api-contract.md).
 php artisan test
 ```
 
-## Project layout
+## Project layout (Clean Architecture)
 
 | Path | Role |
 |------|------|
-| `app/Domains/<Name>/` | API controllers, form requests, services, repositories (per domain) |
+| `app/Domain/{Context}/Contracts/` | Repository and other **ports** (interfaces) |
+| `app/Application/{Context}/UseCases/` | **Use cases** (`execute()`), application orchestration |
+| `app/Infrastructure/Persistence/…` | **Adapters** (e.g. Eloquent repositories implementing Domain contracts) |
+| `app/Http/Controllers/Api/{Auth\|User\|…}/` | HTTP **controllers** (call use cases only) |
+| `app/Http/Requests/{Auth\|User\|…}/` | Form requests |
 | `app/Traits/` | `RepositoryTraits`, `FileTrait`, … |
-| `app/OpenApi/` | OpenAPI attributes per controller area |
+| `app/OpenApi/` | OpenAPI attributes |
 | `app/Support/ApiResponder.php` | JSON envelope helpers |
 
 ## License
