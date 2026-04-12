@@ -2,8 +2,8 @@
 
 namespace App\Providers;
 
-use App\Domains\User\Repositories\Contracts\UserRepositoryInterface;
-use App\Domains\User\Repositories\Eloquent\UserRepository;
+use App\Repositories\User\Contracts\UserRepositoryInterface;
+use App\Repositories\User\Eloquent\UserRepository;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider

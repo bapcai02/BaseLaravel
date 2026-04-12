@@ -8,7 +8,7 @@
 ## Structure
 
 - **Routes**: `routes/web.php`, `routes/api.php` — thin; delegate to controllers.
-- **Repositories**: Plain Eloquent per domain: `App\Domains\{Domain}\Repositories\Contracts\*RepositoryInterface` + `...\Eloquent\*Repository`. Use `App\Traits\RepositoryTraits` and implement **`baseQuery(): Builder`** + **`buildQuery(Builder $query, array $filters): Builder`** on every concrete repository (plain conditionals on `$filters` are fine). Bind interface → class in `AppServiceProvider`.
+- **Repositories** (layer-first): `app/Repositories/{Domain}/Contracts/*RepositoryInterface` + `app/Repositories/{Domain}/Eloquent/*Repository` with namespaces `App\Repositories\{Domain}\Contracts` / `...\Eloquent`. Use `App\Traits\RepositoryTraits` and implement **`baseQuery(): Builder`** + **`buildQuery(Builder $query, array $filters): Builder`** on every concrete repository (plain conditionals on `$filters` are fine). Bind interface → class in `AppServiceProvider`.
   - **`$filters`**: pass **validated** input from the Form Request (or an explicit array built in the service)—do not pass raw `Request::all()` into `buildQuery`.
   - **Index / list endpoints**: reuse the query-key pattern from `IndexUserRequest` when applicable: `search`, `searchFields`, `orderBy`, `sortedBy`, plus `per_page` / `page` capped via `App\Constants\Pagination` and `pagination_per_page()` helper.
   - **LIKE / user search terms**: escape wildcard characters so users cannot hijack the pattern—e.g. `addcslashes($term, '%_\\')` before `'%'.$escaped.'%'`.
@@ -16,19 +16,19 @@
 - **Shared traits (`app/Traits/`)**: keep reusable cross-domain behavior here (not under `app/Support/Traits/` unless it is non-trait support code).
   - **`App\Traits\RepositoryTraits`**: CRUD/list helpers (`paginateByFilters`, `firstByFilters`, `multiDelete`, …)—all filterable paths go through `buildQuery()`.
   - **`App\Traits\FileTrait`**: optional helpers for `Storage` (upload, delete, base64 image, video)—use when a service handles files; prefer explicit disk/visibility awareness for production.
-- **Domain modules**: `app/Domains/{Name}/` holds `Http/Controllers/Api/`, `Http/Requests/` (Form Requests next to controllers), `Services/`, and **`Repositories/`** when the domain owns persisted reads/writes beyond a single model call. **Auth** usually skips `Repositories/` (JWT + `User` / guard); keep **`AuthService`** for parity with other domains.
+- **Layer-first layout**: group by **technical layer**, then by **domain name** inside that layer (no top-level `app/Domains/`). Examples: `app/Http/Controllers/Api/{Auth|User|…}/`, `app/Http/Requests/{Auth|User|…}/`, `app/Services/{Auth|User|…}/`, `app/Repositories/{User|…}/`. **Auth** often has no repository (JWT + `User` / guard); keep **`AuthService`** for parity with other areas.
 - **API auth**: **JWT** via `php-open-source-saver/jwt-auth` — guard `api` (`auth:api`), middleware `jwt.refresh` for token refresh. `User` implements `JWTSubject`. Run `php artisan jwt:secret` and set `JWT_SECRET` in `.env`.
 - **OpenAPI docs**: one file per API controller under `app/OpenApi/` (e.g. `AuthControllerOpenApi.php`, `UserControllerOpenApi.php`) — tag, security scheme, schemas, and `PathItem`s for that controller. Global `OpenApiInfo.php` for API metadata. Keep controllers free of `#[OA\…]` blocks.
 - **API docs (L5 Swagger)**: OpenAPI 3 attributes under `app/OpenApi/` (`OpenApiInfo.php`, `*ControllerOpenApi.php`); UI at `/api/documentation`. Regenerate: `php artisan l5-swagger:generate` (or `L5_SWAGGER_GENERATE_ALWAYS` locally).
-- **Requests**: shared base `app/Http/Requests/BaseFormRequest`; **domain** requests under `app/Domains/{Name}/Http/Requests/`. Validation errors use the standard API envelope via `BootstrapApiExceptions`.
-- **Services**: under `app/Domains/{Name}/Services/` — **business logic and orchestration** live here; keep controllers thin (`Controller → Service → Repository`).
+- **Requests**: shared base `app/Http/Requests/BaseFormRequest`; feature-specific requests under `app/Http/Requests/{Domain}/` (namespace `App\Http\Requests\{Domain}`). Validation errors use the standard API envelope via `BootstrapApiExceptions`.
+- **Services**: `app/Services/{Domain}/` — **business logic and orchestration**; keep controllers thin (`Controller → Service → Repository`).
 - **API JSON envelope**: success `{ success, message, data, meta }`; errors `{ success, message, error: { code, details } }` via `App\Support\ApiResponder` and `App\Http\Controllers\Api\BaseController` (`ok()`, `created()`, …). For **mutations that touch the DB**, use **`DB::beginTransaction()`** → work → **`DB::commit()`**; in **`catch`**: **`DB::rollBack()`** then **`throw $e`** — do not branch on exception types in controllers; **`App\Exceptions\BootstrapApiExceptions`** maps them to the JSON envelope (validation, auth, 404, `ApiException`, generic 500, …).
 - **Exceptions**: `App\Exceptions\ApiException` for domain errors; `App\Exceptions\BootstrapApiExceptions` registers API JSON rendering in `bootstrap/app.php` (validation, 404, auth, throttle, 500).
 - **Enums / constants**: `app/Enums/` (e.g. `ApiErrorCode`), `app/Constants/` (e.g. `Pagination`).
 - **Helpers**: `app/Support/helpers.php` (autoloaded) + optional classes under `app/Support/` (e.g. `ArrayUtility`).
 - **Locales**: API-facing copy in `lang/{locale}/api.php` (use `__('api.*')`). Published Laravel strings live under `lang/en/*.php`. **OpenAPI `#[OA\…]` attributes cannot call `__()`** (not constant expressions); keep Swagger descriptions as static strings or maintain a separate YAML spec if docs must be fully translated.
-- **Controllers**: **API** live in `app/Domains/{Name}/Http/Controllers/Api/`; shared `App\Http\Controllers\Api\BaseController` stays under `app/Http/Controllers/Api/`. Controllers **only** accept the request and return a response (delegate to **Service**); **no business rules** and **no direct DB access** (no ad-hoc `Model::` / `DB::` in controllers—use **Repository** via service).
-- **Validation**: **Form Request** classes per domain (see above).
+- **Controllers**: **API** controllers under `app/Http/Controllers/Api/{Domain}/` (namespace `App\Http\Controllers\Api\{Domain}`); shared `App\Http\Controllers\Api\BaseController` stays at `app/Http/Controllers/Api/BaseController.php`. Controllers **only** accept the request and return a response (delegate to **Service**); **no business rules** and **no direct DB access** (no ad-hoc `Model::` / `DB::` in controllers—use **Repository** via service).
+- **Validation**: **Form Request** classes per domain folder under `Http/Requests/{Domain}/` (see above).
 - **Transformation**: **API Resources** (`app/Http/Resources/`) for consistent JSON.
 - **Domain logic**: **Actions** or **Services** (or model methods) — not in routes.
 - **Authorization**: **Policies** + `$this->authorize()` or middleware.
@@ -93,7 +93,7 @@
 - Requests: `StoreThingRequest`, `UpdateThingRequest`
 - Resources: `ThingResource`, `ThingCollection`
 - Services: `ThingService` (PascalCase + `Service` suffix)
-- Repositories: `ThingRepository` + `ThingRepositoryInterface`
+- Repositories: `ThingRepository` + `ThingRepositoryInterface` under `App\Repositories\{Domain}\…`
 
 ## Config & environment
 

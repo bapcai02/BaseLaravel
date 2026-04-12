@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Domains\Auth\Http\Controllers\Api;
+namespace App\Http\Controllers\Api\Auth;
 
-use App\Domains\Auth\Http\Requests\LoginRequest;
-use App\Domains\Auth\Services\AuthService;
 use App\Http\Controllers\Api\BaseController;
+use App\Http\Requests\Auth\LoginRequest;
+use App\Services\Auth\AuthService;
 use App\Support\ApiResponder;
 use Illuminate\Http\JsonResponse;
 

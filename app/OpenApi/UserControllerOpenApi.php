@@ -2,7 +2,7 @@
 
 namespace App\OpenApi;
 
-use App\Domains\User\Http\Controllers\Api\UserController;
+use App\Http\Controllers\Api\User\UserController;
 use OpenApi\Attributes as OA;
 
 /**

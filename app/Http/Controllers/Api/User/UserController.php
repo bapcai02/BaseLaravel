@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Domains\User\Http\Controllers\Api;
+namespace App\Http\Controllers\Api\User;
 
-use App\Domains\User\Http\Requests\IndexUserRequest;
-use App\Domains\User\Services\UserService;
 use App\Http\Controllers\Api\BaseController;
+use App\Http\Requests\User\IndexUserRequest;
+use App\Services\User\UserService;
 use Illuminate\Http\JsonResponse;
 
 class UserController extends BaseController

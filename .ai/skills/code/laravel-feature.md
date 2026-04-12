@@ -11,12 +11,12 @@ Add a backend feature with **routes → `BaseController` / API controller → Fo
 
 ```
 - [ ] Migration + model (if new entity)
-- [ ] Under `app/Domains/<Feature>/`: `Repositories/Contracts/*Interface`, `Repositories/Eloquent/*Repository`, `Services/*Service.php`, `Http/Requests/*Request.php` (extend `BaseFormRequest`). Use `App\Traits\RepositoryTraits` + `buildQuery` (implement filters with straightforward conditionals; whitelist columns for sort/search; escape `LIKE` wildcards on user text).
+- [ ] Layer-first files for domain **`<Feature>`**: `app/Repositories/<Feature>/Contracts/*Interface`, `app/Repositories/<Feature>/Eloquent/*Repository`, `app/Services/<Feature>/*Service.php`, `app/Http/Requests/<Feature>/*Request.php` (extend `BaseFormRequest`). Use `App\Traits\RepositoryTraits` + `buildQuery` (implement filters with straightforward conditionals; whitelist columns for sort/search; escape `LIKE` wildcards on user text).
 - [ ] **Index/list API** (if applicable): `Index*Request` with search/sort + pagination rules (mirror `IndexUserRequest` / `Pagination`); controller passes `$request->validated()` into service → repository `paginateForIndex` (or equivalent) so `buildQuery` only sees validated keys.
 - [ ] **File uploads** (if applicable): `use App\Traits\FileTrait` in the service (or a dedicated action), not on Eloquent models—avoid clashing with `Model::delete()`.
 - [ ] `AppServiceProvider` (or domain provider) bind `*RepositoryInterface` → Eloquent repository class
 - [ ] `app/OpenApi/<Feature>ControllerOpenApi.php` for Swagger (paths + schemas for that controller; not on the controller class)
-- [ ] `app/Domains/<Feature>/Http/Controllers/Api/XController.php` extending `BaseController` — return `$this->ok(...)` / `$this->created(...)`
+- [ ] `app/Http/Controllers/Api/<Feature>/XController.php` extending `BaseController` — return `$this->ok(...)` / `$this->created(...)`
 - [ ] Protected routes: `Route::middleware('auth:api')`; refresh: `jwt.refresh`. Document in `app/OpenApi/AuthControllerOpenApi.php` (or matching `*ControllerOpenApi.php`).
 - [ ] Routes in routes/api.php (prefix `v1`, middleware)
 - [ ] API Resources when you need transformed JSON (optional if paginator/models are enough)
@@ -34,12 +34,13 @@ Add a backend feature with **routes → `BaseController` / API controller → Fo
 |------|------|
 | `database/migrations/xxxx_create_products_table.php` | Schema |
 | `app/Models/Product.php` | Eloquent |
-| `app/Domains/Product/Repositories/Contracts/ProductRepositoryInterface.php` | domain methods only (e.g. `paginateForIndex`) |
-| `app/Domains/Product/Repositories/Eloquent/ProductRepository.php` | `App\Traits\RepositoryTraits` + `buildQuery` |
-| `app/Domains/Product/Http/Controllers/Api/ProductController.php` | HTTP layer |
+| `app/Repositories/Product/Contracts/ProductRepositoryInterface.php` | Persistence contract (e.g. `paginateForIndex`) |
+| `app/Repositories/Product/Eloquent/ProductRepository.php` | `App\Traits\RepositoryTraits` + `buildQuery` |
+| `app/Http/Controllers/Api/Product/ProductController.php` | HTTP layer |
 | `app/OpenApi/ProductControllerOpenApi.php` | Swagger for that controller |
-| `app/Domains/Product/Http/Requests/StoreProductRequest.php` | Validation |
-| `app/Domains/Product/Http/Requests/UpdateProductRequest.php` | Validation |
+| `app/Http/Requests/Product/StoreProductRequest.php` | Validation |
+| `app/Http/Requests/Product/UpdateProductRequest.php` | Validation |
+| `app/Services/Product/ProductService.php` | Orchestration |
 | `app/Http/Resources/ProductResource.php` | JSON |
 | `app/Policies/ProductPolicy.php` | Authorization |
 

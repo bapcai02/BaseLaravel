@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domains\Auth\Services;
+namespace App\Services\Auth;
 
 use Illuminate\Contracts\Auth\Authenticatable;
 use PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth;
