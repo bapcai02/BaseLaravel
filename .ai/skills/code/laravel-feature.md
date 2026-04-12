@@ -11,14 +11,14 @@ Add a backend feature with **routes → `BaseController` / API controller → Fo
 
 ```
 - [ ] Migration + model (if new entity)
-- [ ] **Domain**: `app/Domain/<Context>/Contracts/*Interface` for persistence or external ports
+- [ ] **Domain**: `app/Domain/<Context>/Repositories/*Interface` for persistence or external ports; entities under `Entities/` when the API returns domain shapes
 - [ ] **Application**: `app/Application/<Context>/UseCases/*UseCase.php` (`execute()`), using Domain interfaces only
-- [ ] **Infrastructure**: `app/Infrastructure/Persistence/<Context>/…` (Eloquent repo implementing the port) with `App\Traits\RepositoryTraits` + `buildQuery` (whitelist sort/search; escape LIKE wildcards)
-- [ ] **Index/list API** (if applicable): `app/Http/Requests/<Context>/Index*Request` + pass `$request->validated()` into the use case
+- [ ] **Infrastructure**: `app/Infrastructure/Persistence/Eloquent/…` (Eloquent repo implementing the port) with `App\Traits\RepositoryTraits` + `buildQuery` (whitelist sort/search; escape LIKE wildcards)
+- [ ] **Index/list API** (if applicable): `app/Interfaces/Http/Requests/<Context>/Index*Request` + pass `$request->validated()` into the use case
 - [ ] **File uploads** (if applicable): `App\Traits\FileTrait` in Infrastructure or a use case—avoid `Model::delete()` clashes
 - [ ] `AppServiceProvider`: bind **Domain interface** → **Infrastructure** implementation
 - [ ] `app/OpenApi/<Feature>ControllerOpenApi.php` for Swagger
-- [ ] `app/Http/Controllers/Api/<Context>/XController.php` — `$this->ok(...)` / `$this->created(...)`
+- [ ] `app/Interfaces/Http/Controllers/Api/<Context>/XController.php` — `$this->ok(...)` / `$this->created(...)`
 - [ ] Protected routes: `auth:api`; refresh: `jwt.refresh`
 - [ ] Routes in `routes/api.php` (prefix `v1`)
 - [ ] API Resources when needed
@@ -36,14 +36,15 @@ Add a backend feature with **routes → `BaseController` / API controller → Fo
 |------|------|
 | `database/migrations/xxxx_create_products_table.php` | Schema |
 | `app/Models/Product.php` | Eloquent model |
-| `app/Domain/Product/Contracts/ProductRepositoryInterface.php` | Port |
+| `app/Domain/Product/Repositories/ProductRepositoryInterface.php` | Port |
+| `app/Domain/Product/Entities/Product.php` | Domain entity (optional) |
 | `app/Application/Product/UseCases/PaginateProductsUseCase.php` | Use case |
-| `app/Infrastructure/Persistence/Product/EloquentProductRepository.php` | Adapter + `RepositoryTraits` |
-| `app/Http/Controllers/Api/Product/ProductController.php` | HTTP |
+| `app/Infrastructure/Persistence/Eloquent/ProductRepository.php` | Adapter + `RepositoryTraits` |
+| `app/Interfaces/Http/Controllers/Api/Product/ProductController.php` | HTTP |
 | `app/OpenApi/ProductControllerOpenApi.php` | Swagger |
-| `app/Http/Requests/Product/StoreProductRequest.php` | Validation |
-| `app/Http/Requests/Product/UpdateProductRequest.php` | Validation |
-| `app/Http/Resources/ProductResource.php` | JSON |
+| `app/Interfaces/Http/Requests/Product/StoreProductRequest.php` | Validation |
+| `app/Interfaces/Http/Requests/Product/UpdateProductRequest.php` | Validation |
+| `app/Interfaces/Http/Resources/ProductResource.php` | JSON |
 | `app/Policies/ProductPolicy.php` | Authorization |
 
 ## Route snippet (illustrative)

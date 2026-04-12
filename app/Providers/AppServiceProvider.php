@@ -2,8 +2,8 @@
 
 namespace App\Providers;
 
-use App\Domain\User\Contracts\UserRepositoryInterface;
-use App\Infrastructure\Persistence\User\EloquentUserRepository;
+use App\Domain\User\Repositories\UserRepositoryInterface;
+use App\Infrastructure\Persistence\Eloquent\UserRepository;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -13,7 +13,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->bind(UserRepositoryInterface::class, EloquentUserRepository::class);
+        $this->app->bind(UserRepositoryInterface::class, UserRepository::class);
     }
 
     /**

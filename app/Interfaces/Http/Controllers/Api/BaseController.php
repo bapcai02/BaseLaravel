@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Http\Controllers\Api;
+namespace App\Interfaces\Http\Controllers\Api;
 
-use App\Http\Controllers\Controller;
+use App\Interfaces\Http\Controllers\Controller;
 use App\Support\ApiResponder;
 use Illuminate\Http\JsonResponse;
 

@@ -10,5 +10,5 @@ alwaysApply: false
 - Validate with **Form Requests**; shape JSON with **API Resources**.
 - Authorize with **policies** or explicit middleware on routes.
 - Prefer route model binding; use explicit return types on new methods.
-- **Clean Architecture** (`arch/clean-architecture-base`): **Domain** contracts in `app/Domain/`, **use cases** in `app/Application/…/UseCases/`, **Eloquent adapters** in `app/Infrastructure/`. Repositories implementing Domain ports may use **`App\Traits\RepositoryTraits`**. See `.ai/rules/clean-architecture.md`.
+- **Clean Architecture** (`arch/clean-architecture-base`): **Domain** entities and repository ports in `app/Domain/`, **use cases** in `app/Application/…/UseCases/`, **Eloquent adapters** in `app/Infrastructure/Persistence/Eloquent/`, HTTP in `app/Interfaces/Http/`. Repositories implementing Domain ports may use **`App\Traits\RepositoryTraits`**. See `.ai/rules/clean-architecture.md`.
 - Match **JSON field naming** to the contract used by `react-structure` (see `.ai/rules/api-contract.md`).

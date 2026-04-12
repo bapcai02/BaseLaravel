@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Http\Controllers\Api\Auth;
+namespace App\Interfaces\Http\Controllers\Api\Auth;
 
 use App\Application\Auth\UseCases\GetAuthenticatedUserUseCase;
 use App\Application\Auth\UseCases\LoginUserUseCase;
 use App\Application\Auth\UseCases\LogoutUserUseCase;
 use App\Application\Auth\UseCases\RefreshJwtUseCase;
-use App\Http\Controllers\Api\BaseController;
-use App\Http\Requests\Auth\LoginRequest;
+use App\Interfaces\Http\Controllers\Api\BaseController;
+use App\Interfaces\Http\Requests\Auth\LoginRequest;
 use App\Support\ApiResponder;
 use Illuminate\Http\JsonResponse;
 

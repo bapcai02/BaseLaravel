@@ -2,7 +2,7 @@
 
 namespace App\OpenApi;
 
-use App\Http\Controllers\Api\Auth\AuthController;
+use App\Interfaces\Http\Controllers\Api\Auth\AuthController;
 use OpenApi\Attributes as OA;
 
 /**

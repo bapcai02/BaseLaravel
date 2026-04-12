@@ -1,14 +1,15 @@
 <?php
 
-namespace App\Infrastructure\Persistence\User;
+namespace App\Infrastructure\Persistence\Eloquent;
 
-use App\Domain\User\Contracts\UserRepositoryInterface;
+use App\Domain\User\Entities\User as UserEntity;
+use App\Domain\User\Repositories\UserRepositoryInterface;
 use App\Models\User;
 use App\Traits\RepositoryTraits;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 
-final class EloquentUserRepository implements UserRepositoryInterface
+final class UserRepository implements UserRepositoryInterface
 {
     use RepositoryTraits;
 
@@ -65,6 +66,13 @@ final class EloquentUserRepository implements UserRepositoryInterface
 
     public function paginateForIndex(int $perPage, array $filters = []): LengthAwarePaginator
     {
-        return $this->paginateByFilters($filters, $perPage, [], []);
+        $paginator = $this->paginateByFilters($filters, $perPage, [], []);
+        $paginator->setCollection(
+            $paginator->getCollection()->map(
+                static fn (User $model): UserEntity => UserEntity::fromModel($model)
+            )
+        );
+
+        return $paginator;
     }
 }

@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Http\Requests\User;
+namespace App\Interfaces\Http\Requests\User;
 
 use App\Constants\Pagination;
-use App\Http\Requests\BaseFormRequest;
+use App\Interfaces\Http\Requests\BaseFormRequest;
 
 class IndexUserRequest extends BaseFormRequest
 {

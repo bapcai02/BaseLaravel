@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Interfaces\Http\Requests;
 
 use App\Support\ApiResponder;
 use Illuminate\Contracts\Validation\Validator;

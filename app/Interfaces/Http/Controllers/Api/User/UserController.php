@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Controllers\Api\User;
+namespace App\Interfaces\Http\Controllers\Api\User;
 
 use App\Application\User\UseCases\PaginateUsersForIndexUseCase;
-use App\Http\Controllers\Api\BaseController;
-use App\Http\Requests\User\IndexUserRequest;
+use App\Interfaces\Http\Controllers\Api\BaseController;
+use App\Interfaces\Http\Requests\User\IndexUserRequest;
 use Illuminate\Http\JsonResponse;
 
 class UserController extends BaseController

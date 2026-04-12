@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Http\Requests\Auth;
+namespace App\Interfaces\Http\Requests\Auth;
 
-use App\Http\Requests\BaseFormRequest;
+use App\Interfaces\Http\Requests\BaseFormRequest;
 
 class LoginRequest extends BaseFormRequest
 {

@@ -7,9 +7,9 @@
 
 ## Structure
 
-- **Clean Architecture branch** (`arch/clean-architecture-base`): follow **`.ai/rules/clean-architecture.md`** — `app/Domain/` (ports), `app/Application/…/UseCases/`, `app/Infrastructure/` (adapters), `app/Http/` (controllers + requests). Controllers call **use cases** only.
+- **Clean Architecture branch** (`arch/clean-architecture-base`): follow **`.ai/rules/clean-architecture.md`** — `app/Domain/` (entities, repository ports), `app/Application/…/UseCases/`, `app/Infrastructure/` (adapters), `app/Interfaces/Http/` (controllers + Form Requests). Controllers call **use cases** only.
 - **Routes**: `routes/web.php`, `routes/api.php` — thin; delegate to controllers.
-- **Repositories (persistence adapters)**: define the port in **`App\Domain\{Context}\Contracts\*RepositoryInterface`**; implement with Eloquent under **`App\Infrastructure\Persistence\…`** using `App\Traits\RepositoryTraits` with **`baseQuery(): Builder`** + **`buildQuery(Builder $query, array $filters): Builder`** (plain conditionals on `$filters`). Bind interface → implementation in **`AppServiceProvider`**.
+- **Repositories (persistence adapters)**: define the port in **`App\Domain\{Context}\Repositories\*RepositoryInterface`**; implement with Eloquent under **`App\Infrastructure\Persistence\Eloquent\…`** (e.g. `UserRepository`) using `App\Traits\RepositoryTraits` with **`baseQuery(): Builder`** + **`buildQuery(Builder $query, array $filters): Builder`** (plain conditionals on `$filters`). Bind interface → implementation in **`AppServiceProvider`**.
   - **`$filters`**: pass **validated** input from the Form Request (or an explicit array built in the **use case**)—do not pass raw `Request::all()` into `buildQuery`.
   - **Index / list endpoints**: reuse the query-key pattern from `IndexUserRequest` when applicable: `search`, `searchFields`, `orderBy`, `sortedBy`, plus `per_page` / `page` capped via `App\Constants\Pagination` and `pagination_per_page()` helper.
   - **LIKE / user search terms**: escape wildcard characters so users cannot hijack the pattern—e.g. `addcslashes($term, '%_\\')` before `'%'.$escaped.'%'`.
@@ -20,16 +20,16 @@
 - **API auth**: **JWT** via `php-open-source-saver/jwt-auth` — guard `api` (`auth:api`), middleware `jwt.refresh` for token refresh. `User` implements `JWTSubject`. Run `php artisan jwt:secret` and set `JWT_SECRET` in `.env`.
 - **OpenAPI docs**: one file per API controller under `app/OpenApi/` (e.g. `AuthControllerOpenApi.php`, `UserControllerOpenApi.php`) — tag, security scheme, schemas, and `PathItem`s for that controller. Global `OpenApiInfo.php` for API metadata. Keep controllers free of `#[OA\…]` blocks.
 - **API docs (L5 Swagger)**: OpenAPI 3 attributes under `app/OpenApi/` (`OpenApiInfo.php`, `*ControllerOpenApi.php`); UI at `/api/documentation`. Regenerate: `php artisan l5-swagger:generate` (or `L5_SWAGGER_GENERATE_ALWAYS` locally).
-- **Requests**: shared base `app/Http/Requests/BaseFormRequest`; feature requests under `app/Http/Requests/{Domain}/`. Validation errors use the standard API envelope via `BootstrapApiExceptions`.
+- **Requests**: shared base `app/Interfaces/Http/Requests/BaseFormRequest`; feature requests under `app/Interfaces/Http/Requests/{Domain}/`. Validation errors use the standard API envelope via `BootstrapApiExceptions`.
 - **Application layer**: **use cases** under `app/Application/{Context}/UseCases/` — orchestrate Domain ports; no HTTP. Flow: `Controller → UseCase → Repository port` (adapter in Infrastructure).
-- **API JSON envelope**: success `{ success, message, data, meta }`; errors `{ success, message, error: { code, details } }` via `App\Support\ApiResponder` and `App\Http\Controllers\Api\BaseController` (`ok()`, `created()`, …). For **mutations that touch the DB**, use **`DB::beginTransaction()`** → work → **`DB::commit()`**; in **`catch`**: **`DB::rollBack()`** then **`throw $e`** — do not branch on exception types in controllers; **`App\Exceptions\BootstrapApiExceptions`** maps them to the JSON envelope (validation, auth, 404, `ApiException`, generic 500, …).
+- **API JSON envelope**: success `{ success, message, data, meta }`; errors `{ success, message, error: { code, details } }` via `App\Support\ApiResponder` and `App\Interfaces\Http\Controllers\Api\BaseController` (`ok()`, `created()`, …). For **mutations that touch the DB**, use **`DB::beginTransaction()`** → work → **`DB::commit()`**; in **`catch`**: **`DB::rollBack()`** then **`throw $e`** — do not branch on exception types in controllers; **`App\Exceptions\BootstrapApiExceptions`** maps them to the JSON envelope (validation, auth, 404, `ApiException`, generic 500, …).
 - **Exceptions**: `App\Exceptions\ApiException` for domain errors; `App\Exceptions\BootstrapApiExceptions` registers API JSON rendering in `bootstrap/app.php` (validation, 404, auth, throttle, 500).
 - **Enums / constants**: `app/Enums/` (e.g. `ApiErrorCode`), `app/Constants/` (e.g. `Pagination`).
 - **Helpers**: `app/Support/helpers.php` (autoloaded) + optional classes under `app/Support/` (e.g. `ArrayUtility`).
 - **Locales**: API-facing copy in `lang/{locale}/api.php` (use `__('api.*')`). Published Laravel strings live under `lang/en/*.php`. **OpenAPI `#[OA\…]` attributes cannot call `__()`** (not constant expressions); keep Swagger descriptions as static strings or maintain a separate YAML spec if docs must be fully translated.
-- **Controllers**: **API** under `app/Http/Controllers/Api/{Domain}/`; shared `App\Http\Controllers\Api\BaseController` at `app/Http/Controllers/Api/BaseController.php`. Controllers **only** HTTP in/out (delegate to **use cases**); **no business rules** and **no direct DB access**.
-- **Validation**: **Form Request** classes per `Http/Requests/{Domain}/` (see above).
-- **Transformation**: **API Resources** (`app/Http/Resources/`) for consistent JSON.
+- **Controllers**: **API** under `app/Interfaces/Http/Controllers/Api/{Domain}/`; shared `App\Interfaces\Http\Controllers\Api\BaseController` at `app/Interfaces/Http/Controllers/Api/BaseController.php`. Controllers **only** HTTP in/out (delegate to **use cases**); **no business rules** and **no direct DB access**.
+- **Validation**: **Form Request** classes per `Interfaces/Http/Requests/{Domain}/` (see above).
+- **Transformation**: **API Resources** (`app/Interfaces/Http/Resources/`) for consistent JSON when you add them.
 - **Domain / app logic**: **Use cases** (or small **Actions** / model methods when trivial) — not in routes or controllers.
 - **Authorization**: **Policies** + `$this->authorize()` or middleware.
 

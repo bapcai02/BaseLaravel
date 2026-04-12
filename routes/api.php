@@ -1,7 +1,7 @@
 <?php
 
-use App\Http\Controllers\Api\Auth\AuthController;
-use App\Http\Controllers\Api\User\UserController;
+use App\Interfaces\Http\Controllers\Api\Auth\AuthController;
+use App\Interfaces\Http\Controllers\Api\User\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {

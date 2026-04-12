@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Domain\User\Contracts;
+namespace App\Domain\User\Repositories;
 
-use App\Models\User;
+use App\Domain\User\Entities\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 /**
- * Port: user persistence for the User domain (framework-agnostic contract).
+ * Port: user persistence for the User bounded context.
  */
 interface UserRepositoryInterface
 {

@@ -67,11 +67,16 @@ php artisan test
 
 | Path | Role |
 |------|------|
-| `app/Domain/{Context}/Contracts/` | Repository and other **ports** (interfaces) |
+| `app/Domain/{Context}/Entities/` | Domain **entities** (persistence-agnostic) |
+| `app/Domain/{Context}/Repositories/` | Repository **ports** (interfaces) |
+| `app/Domain/{Context}/ValueObjects/` | Value objects (optional) |
 | `app/Application/{Context}/UseCases/` | **Use cases** (`execute()`), application orchestration |
-| `app/Infrastructure/Persistence/…` | **Adapters** (e.g. Eloquent repositories implementing Domain contracts) |
-| `app/Http/Controllers/Api/{Auth\|User\|…}/` | HTTP **controllers** (call use cases only) |
-| `app/Http/Requests/{Auth\|User\|…}/` | Form requests |
+| `app/Application/{Context}/DTOs/` | Input/output DTOs (optional) |
+| `app/Infrastructure/Persistence/Eloquent/` | Eloquent **adapters** (implement Domain repository ports) |
+| `app/Infrastructure/Services/` | Non-persistence adapters (optional) |
+| `app/Interfaces/Http/Controllers/Api/{Auth\|User\|…}/` | HTTP **controllers** (call use cases only) |
+| `app/Interfaces/Http/Requests/{Auth\|User\|…}/` | Form requests |
+| `app/Providers/` | Service providers and **bindings** (port → adapter) |
 | `app/Traits/` | `RepositoryTraits`, `FileTrait`, … |
 | `app/OpenApi/` | OpenAPI attributes |
 | `app/Support/ApiResponder.php` | JSON envelope helpers |
