@@ -1,0 +1,12 @@
+---
+description: BaseLaravel core context — Laravel 12, .ai hub, react-structure sibling
+alwaysApply: true
+---
+
+# Project context
+
+- **Backend:** Laravel 12, PHP ^8.3 (`composer.json`). Follow `.ai/rules/laravel.md`.
+- **Canonical AI docs:** `.ai/` (rules, skills, prompts). Adapters: `AGENTS.md`, `CLAUDE.md`, this folder’s `rules.md`.
+- **Frontend twin:** sibling repo **react-structure** — feature modules under `src/features/<name>/`. Keep API JSON aligned per `.ai/rules/api-contract.md` and `.ai/rules/fullstack-alignment.md`.
+- **Host PHP:** If local PHP is below 8.3, run Artisan/Composer via Docker (`composer:2` image) as in `.ai/prompts/agent-behavior.md`.
+- **Workflow:** Plan briefly, implement, run `php artisan test` (and Pint when applicable) before finishing.

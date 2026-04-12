@@ -1,0 +1,3 @@
+# Windsurf — adapter
+
+All coding rules and AI playbooks live in `.ai/`. Read `AGENTS.md` and `.ai/README.md` first, then `.ai/prompts/agent-behavior.md` and `.ai/rules/*.md`.
