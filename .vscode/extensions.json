@@ -1,0 +1,10 @@
+{
+    "recommendations": [
+        "bmewburn.vscode-intelephense-client"
+    ],
+    "unwantedRecommendations": [
+        "zobo.php-intellisense",
+        "felixfbecker.php-intellisense",
+        "DEVSENSE.phptools-vscode"
+    ]
+}

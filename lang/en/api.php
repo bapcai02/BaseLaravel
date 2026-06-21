@@ -6,6 +6,10 @@ return [
 
     'created' => 'Created',
 
+    'updated' => 'Updated',
+
+    'deleted' => 'Deleted',
+
     'validation_invalid' => 'The given data was invalid.',
 
     'not_found' => 'Resource not found.',
@@ -19,6 +23,10 @@ return [
     'forbidden_action' => 'This action is unauthorized.',
 
     'too_many_requests' => 'Too many requests.',
+
+    'health' => [
+        'ok' => 'Application is healthy.',
+    ],
 
     'server_error' => 'Something went wrong',
 

@@ -1,0 +1,12 @@
+{
+    "intelephense.environment.phpVersion": "8.3.0",
+    "intelephense.diagnostics.enable": true,
+    "php.version": "8.3",
+    "php.executablePath": "${workspaceFolder}/bin/php-docker",
+    "php.validate.executablePath": "${workspaceFolder}/bin/php-docker",
+    "php.validate.enable": true,
+    "php.suggest.basic": false,
+    "[php]": {
+        "editor.defaultFormatter": "bmewburn.vscode-intelephense-client"
+    }
+}

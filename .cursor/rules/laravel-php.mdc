@@ -10,5 +10,5 @@ alwaysApply: false
 - Validate with **Form Requests**; shape JSON with **API Resources**.
 - Authorize with **policies** or explicit middleware on routes.
 - Prefer route model binding; use explicit return types on new methods.
-- Domain **repositories** under `app/Domains/*/Repositories/` use **`App\Traits\RepositoryTraits`** with **`baseQuery()`** + **`buildQuery()`**; optional **`App\Traits\FileTrait`** for storage (see `.ai/rules/laravel.md`).
+- **Repositories** under `app/Repositories/<Domain>/` use **`App\Traits\RepositoryTraits`** with **`baseQuery()`** + **`buildQuery()`**; optional **`App\Traits\FileTrait`** for storage (see `.ai/rules/laravel.md`).
 - Match **JSON field naming** to the contract used by `react-structure` (see `.ai/rules/api-contract.md`).

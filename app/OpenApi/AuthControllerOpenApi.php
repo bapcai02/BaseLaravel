@@ -2,7 +2,7 @@
 
 namespace App\OpenApi;
 
-use App\Domains\Auth\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\Auth\AuthController;
 use OpenApi\Attributes as OA;
 
 /**
@@ -29,9 +29,14 @@ use OpenApi\Attributes as OA;
     schema: 'JwtAccessTokenData',
     title: 'JWT access token payload',
     properties: [
-        new OA\Property(property: 'access_token', type: 'string'),
+        new OA\Property(
+            property: 'access_token',
+            type: 'string',
+            example: 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9…',
+            description: 'JWT string — copy from a real POST /auth/login response (Try it out), not this placeholder.'
+        ),
         new OA\Property(property: 'token_type', type: 'string', example: 'bearer'),
-        new OA\Property(property: 'expires_in', type: 'integer', description: 'Seconds until expiry'),
+        new OA\Property(property: 'expires_in', type: 'integer', example: 3600, description: 'Seconds until expiry (JWT_TTL × 60)'),
     ],
     type: 'object'
 )]
@@ -43,7 +48,10 @@ use OpenApi\Attributes as OA;
         summary: 'Login',
         requestBody: new OA\RequestBody(
             required: true,
-            content: new OA\JsonContent(ref: '#/components/schemas/LoginCredentials')
+            content: new OA\JsonContent(
+                ref: '#/components/schemas/LoginCredentials',
+                example: ['email' => 'test@example.com', 'password' => 'password']
+            )
         ),
         tags: ['Auth'],
         responses: [

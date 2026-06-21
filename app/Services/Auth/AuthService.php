@@ -1,7 +1,9 @@
 <?php
 
-namespace App\Domains\Auth\Services;
+namespace App\Services\Auth;
 
+use App\Enums\ApiErrorCode;
+use App\Exceptions\ApiException;
 use Illuminate\Contracts\Auth\Authenticatable;
 use PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth;
 
@@ -9,12 +11,16 @@ class AuthService
 {
     /**
      * @param  array{email: string, password: string}  $credentials
-     * @return array{access_token: string, token_type: string, expires_in: int}|null
+     * @return array{access_token: string, token_type: string, expires_in: int}
      */
-    public function attemptLogin(array $credentials): ?array
+    public function attemptLogin(array $credentials): array
     {
         if (! $token = auth('api')->attempt($credentials)) {
-            return null;
+            throw new ApiException(
+                __('api.auth.invalid_credentials'),
+                ApiErrorCode::Unauthorized,
+                401
+            );
         }
 
         return $this->accessTokenPayload($token);

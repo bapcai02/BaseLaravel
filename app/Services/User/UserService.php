@@ -1,15 +1,18 @@
 <?php
 
-namespace App\Domains\User\Services;
+namespace App\Services\User;
 
-use App\Domains\User\Repositories\Contracts\UserRepositoryInterface;
+use App\Repositories\User\Contracts\UserRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class UserService
 {
-    public function __construct(
-        protected UserRepositoryInterface $users
-    ) {}
+    protected UserRepositoryInterface $users;
+
+    public function __construct(UserRepositoryInterface $users)
+    {
+        $this->users = $users;
+    }
 
     /**
      * Paginated listing with search/sort from validated request filters.

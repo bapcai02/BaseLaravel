@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domains\User\Http\Requests;
+namespace App\Http\Requests\User;
 
 use App\Constants\Pagination;
 use App\Http\Requests\BaseFormRequest;
