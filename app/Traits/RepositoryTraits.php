@@ -217,6 +217,30 @@ trait RepositoryTraits
     }
 
     /**
+     * @param  array<string, mixed>  $attributes
+     */
+    public function create(array $attributes): Model
+    {
+        return $this->baseQuery()->getModel()->create($attributes);
+    }
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
+    public function update(int|string $id, array $attributes): Model
+    {
+        $record = $this->findOrFail($id);
+        $record->update($attributes);
+
+        return $record->fresh() ?? $record;
+    }
+
+    public function delete(int|string $id): bool
+    {
+        return (bool) $this->findOrFail($id)->delete();
+    }
+
+    /**
      * @param  array<string, mixed>  $filters
      */
     public function updateByFilters(array $filters, array $columns): int

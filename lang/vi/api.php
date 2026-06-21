@@ -6,6 +6,10 @@ return [
 
     'created' => 'Đã tạo',
 
+    'updated' => 'Đã cập nhật',
+
+    'deleted' => 'Đã xóa',
+
     'validation_invalid' => 'Dữ liệu gửi lên không hợp lệ.',
 
     'not_found' => 'Không tìm thấy tài nguyên.',
@@ -19,6 +23,10 @@ return [
     'forbidden_action' => 'Hành động này không được phép.',
 
     'too_many_requests' => 'Quá nhiều yêu cầu.',
+
+    'health' => [
+        'ok' => 'Ứng dụng hoạt động bình thường.',
+    ],
 
     'server_error' => 'Có lỗi xảy ra',
 

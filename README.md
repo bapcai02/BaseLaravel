@@ -1,6 +1,6 @@
 # BaseLaravel
 
-API starter on **Laravel 12** and **PHP ^8.3**: JWT (`php-open-source-saver/jwt-auth`), domain modules (`app/Domains/*`), repository helpers (`App\Traits\RepositoryTraits`), OpenAPI (L5 Swagger), and a consistent JSON envelope.
+API starter on **Laravel 12** and **PHP ^8.3**: JWT (`php-open-source-saver/jwt-auth`), **layer-first** folders (controllers/requests/services/repositories with a **domain subfolder** inside each), `App\Traits\RepositoryTraits`, OpenAPI (L5 Swagger), and a consistent JSON envelope.
 
 Conventions and AI-oriented docs live under [`.ai/`](.ai/README.md) (rules, skills). Short adapters: [`AGENTS.md`](AGENTS.md), [`CLAUDE.md`](CLAUDE.md).
 
@@ -67,7 +67,11 @@ php artisan test
 
 | Path | Role |
 |------|------|
-| `app/Domains/<Name>/` | API controllers, form requests, services, repositories (per domain) |
+| `app/Http/Controllers/Api/<Domain>/` | API controllers grouped by domain (`Auth`, `User`, …) |
+| `app/Http/Requests/<Domain>/` | Form requests per domain |
+| `app/Services/<Domain>/` | Application services per domain |
+| `app/Repositories/<Domain>/` | `Contracts/` + `Eloquent/` per domain |
+| `app/Transform/<Domain>/` | API Resources (`*Resource.php`) per domain |
 | `app/Traits/` | `RepositoryTraits`, `FileTrait`, … |
 | `app/OpenApi/` | OpenAPI attributes per controller area |
 | `app/Support/ApiResponder.php` | JSON envelope helpers |

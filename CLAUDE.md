@@ -14,7 +14,7 @@ See **`.ai/prompts/agent-behavior.md`** (plan first, verify with tests/pint, Doc
 
 | File | Topic |
 |------|--------|
-| `laravel.md` | Domains, repositories, services, engineering standards, OpenAPI |
+| `laravel.md` | Layer-first MVC + repository, services, engineering standards, OpenAPI |
 | `api-contract.md` | JSON shape, errors, auth headers, pagination |
 | `security.md` | Validation, mass assignment, rate limits |
 | `fullstack-alignment.md` | Mapping to `react-structure` features |

@@ -11,13 +11,24 @@ use Throwable;
  */
 class ApiException extends Exception
 {
+    public ApiErrorCode $errorCode;
+
+    public int $httpStatus;
+
+    /** @var mixed */
+    public $errors;
+
     public function __construct(
         string $message,
-        public readonly ApiErrorCode $errorCode,
-        public readonly int $httpStatus = 400,
-        public readonly mixed $errors = null,
+        ApiErrorCode $errorCode,
+        int $httpStatus = 400,
+        $errors = null,
         ?Throwable $previous = null
     ) {
+        $this->errorCode = $errorCode;
+        $this->httpStatus = $httpStatus;
+        $this->errors = $errors;
+
         parent::__construct($message, 0, $previous);
     }
 }

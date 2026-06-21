@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Domains\User\Repositories\Eloquent;
+namespace App\Repositories\User\Eloquent;
 
-use App\Domains\User\Repositories\Contracts\UserRepositoryInterface;
 use App\Models\User;
+use App\Repositories\User\Contracts\UserRepositoryInterface;
 use App\Traits\RepositoryTraits;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;

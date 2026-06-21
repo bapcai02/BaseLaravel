@@ -116,7 +116,7 @@ final class BootstrapApiExceptions
             report($e);
 
             $details = config('app.debug')
-                ? ['exception' => $e::class]
+                ? ['exception' => get_class($e)]
                 : null;
 
             return ApiResponder::error(__('api.server_error'), 500, $details);
